@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAJKURS | Академияи омӯзишӣ</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090d1b;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px 6%;display:flex;
+ justify-content:space-between;align-items:center;
+ background:#111831;position:sticky;top:0;z-index:5;
+}
+.logo{font-size:25px;font-weight:bold;color:#9b8cff}
+.points{
+ background:#28234a;padding:12px 17px;
+ border-radius:20px;color:#ffd45c;font-weight:bold
+}
+.hero{
+ padding:45px 6%;text-align:center;
+ background:linear-gradient(130deg,#251c55,#102c50,#111831);
+}
+.hero h1{font-size:35px;margin-bottom:10px}
+.hero p{color:#c5c9dd;line-height:1.7}
+button{
+ border:0;border-radius:12px;padding:12px 18px;
+ background:linear-gradient(90deg,#7858ff,#a34fff);
+ color:white;font-weight:bold;cursor:pointer;
+}
+button:active{transform:scale(.97)}
+.container{padding:25px 6%;max-width:1200px;margin:auto}
+.search{
+ width:100%;padding:15px;border:1px solid #343c60;
+ border-radius:12px;background:#151c32;color:white;
+ margin:15px 0 25px;font-size:16px;
+}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:17px;
+}
+.card{
+ background:#151d35;border:1px solid #293352;
+ border-radius:18px;padding:20px;
+ transition:.2s;
+}
+.card:hover{transform:translateY(-4px);border-color:#9275ff}
+.emoji{font-size:40px}
+.card h3{margin:12px 0 8px}
+.card p{color:#b9c2d9;line-height:1.5;font-size:14px}
+.free{color:#63e6a1;font-size:13px}
+.lock{color:#ffd45c;font-size:13px}
+.lesson{
+ background:#19223d;padding:17px;border-radius:13px;
+ margin:12px 0;line-height:1.7;
+}
+.quiz{
+ background:#171f38;padding:20px;border-radius:17px;
+ margin-top:20px;
+}
+.option{
+ display:block;width:100%;text-align:left;
+ margin:10px 0;background:#273250;
+}
+.option:hover{background:#493b80}
+#content{display:none}
+#catalog{display:block}
+.back{background:#34405d;margin-bottom:20px}
+.result{font-size:19px;color:#ffd45c;font-weight:bold}
+footer{text-align:center;padding:30px;color:#8893b3}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🎓 TAJKURS</div>
+ <div class="points">⭐ <span id="points">0</span> хол</div>
+</header>
+
+<section class="hero">
+ <h1>Ояндаи худро соз! 🚀</h1>
+ <p>Бепул омӯз, дониш гир, имтиҳон супор ва хол ҷамъ кун!<br>
+ Бе регистрация. Бе пардохт. Барои ҳама! ❤️</p>
+ <button onclick="document.getElementById('catalog').scrollIntoView()">
+ Оғози омӯзиш 📚
+ </button>
+</section>
+
+<main class="container">
+ <section id="catalog">
+  <h2>📚 Академияи курсҳо</h2>
+  <p style="color:#aeb9d2">Курси дилхоҳатро интихоб кун!</p>
+  <input class="search" id="search" placeholder="🔎 Ҷустуҷӯи курс..." oninput="render()">
+  <div class="grid" id="courses"></div>
+ </section>
+
+ <section id="content">
+  <button class="back" onclick="back()">⬅ Ба курсҳо</button>
+  <div id="courseContent"></div>
+ </section>
+</main>
+
+<footer>
+ 🎓 TAJKURS © 2026<br>
+ Омӯзиш — калиди муваффақият! 💜
+</footer>
+
+<script>
+const courses=[
+{
+ id:"python",name:"Python",emoji:"🐍",free:true,
+ desc:"Омӯзиши забони Python аз сифр.",
+ lessons:[
+ ["Python чист?","Python забони барномасозӣ мебошад. Бо он метавон барномаҳо, бозиҳо ва системаҳои гуногун сохт. Барои нишон додани матн print() истифода мешавад.","print('Hello World') натиҷаи Hello World медиҳад."],
+ ["Тағйирёбандаҳо","Тағйирёбанда барои нигоҳ доштани маълумот истифода мешавад.","name = 'Ali'\nage = 14\nprint(name)"],
+ ["Амалҳои математикӣ","Python амалҳои ҷамъ, тарҳ, зарб ва тақсимро иҷро мекунад.","a = 10\nb = 5\nprint(a+b)\nprint(a*b)"],
+ ["Шартҳо","if ва else барои санҷидани шарт истифода мешаванд.","age = 18\nif age >= 18:\n print(' калонсол')\nelse:\n print('наврас')"],
+ ["Даврҳо","Цикл барои такрори амал истифода мешавад.","for i in range(5):\n print(i)"]
+ ],
+ quiz:[
+ ["Кадом фармон матнро нишон медиҳад?",["input()","print()","int()"],1],
+ ["Барои шарт кадом калима истифода мешавад?",["if","for","print"],0],
+ ["range(3) чанд маротиба такрор мешавад?",["2","3","4"],1]
+ ]
+},
+{
+ id:"html",name:"HTML",emoji:"🌐",free:true,
+ desc:"Сохтани саҳифаҳои вебсайт.",
+ lessons:[
+ ["HTML чист?","HTML забони сохтори вебсайт мебошад. Он сарлавҳа, матн, расм ва тугмаҳоро месозад.","<h1>Салом!</h1>\n<p>Ин сайти ман аст.</p>"],
+ ["Сарлавҳаҳо","Барои сарлавҳаҳо тегҳои h1 то h6 истифода мешаванд.","<h1>Сарлавҳаи калон</h1>\n<h2>Сарлавҳаи хурд</h2>"],
+ ["Пайвандҳо","Теги a барои гузоштани пайванд истифода мешавад.","<a href='https://example.com'>Кушодани сайт</a>"],
+ ["Расмҳо","Теги img барои илова кардани расм мебошад.","<img src='photo.jpg' alt='Расм'>"]
+ ],
+ quiz:[
+ ["HTML барои чӣ аст?",["Сохтори сайт","Монтаж","Ҳисоб"],0],
+ ["Кадом тег сарлавҳа месозад?",["<p>","<h1>","<img>"],1],
+ ["Кадом тег расм мегузорад?",["<img>","<a>","<br>"],0]
+ ]
+},
+{
+ id:"css",name:"CSS",emoji:"🎨",free:true,
+ desc:"Дизайн ва ороиши вебсайт.",
+ lessons:[
+ ["CSS чист?","CSS барои тағйир додани намуди зоҳирии вебсайт истифода мешавад.","body { background: black; color: white; }"],
+ ["Рангҳо","Бо color ранги матн ва бо background ранги замина интихоб мешавад.","h1 { color: purple; }\nbody { background: black; }"],
+ ["Андозаҳо","width ва height барои муайян кардани андоза истифода мешаванд.","div { width: 200px; height: 100px; }"],
+ ["Flexbox","Flexbox барои ҷойгир кардани элементҳо истифода мешавад.",".box { display:flex; justify-content:center; }"]
+ ],
+ quiz:[
+ ["CSS барои чӣ лозим аст?",["Дизайн","Базаи маълумот","Садо"],0],
+ ["Ранги матнро кадом хусусият иваз мекунад?",["width","color","height"],1],
+ ["Барои Flexbox кадом фармон аст?",["display:flex","font-size","border"],0]
+ ]
+},
+{
+ id:"js",name:"JavaScript",emoji:"⚡",free:true,
+ desc:"Сохтани сайтҳои интерактивӣ.",
+ lessons:[
+ ["JavaScript чист?","JavaScript ба сайт ҳаракат ва имкониятҳои интерактивӣ медиҳад.","alert('Салом!');"],
+ ["Тағйирёбандаҳо","let ва const барои сохтани тағйирёбандаҳо истифода мешаванд.","let age = 15;\nconst name = 'Ali';"],
+ ["Функсияҳо","Функсия як қисми код аст, ки вазифаи муайянро иҷро мекунад.","function hello(){\n alert('Салом');\n}\nhello();"],
+ ["Шартҳо","Бо if ва else шартҳоро месанҷем.","let a = 10;\nif(a > 5){\n console.log('Бале');\n}"]
+ ],
+ quiz:[
+ ["JavaScript ба сайт чӣ медиҳад?",["Интерактивӣ","Танҳо ранг","Танҳо расм"],0],
+ ["Кадом калима тағйирёбанда месозад?",["let","img","body"],0],
+ ["Барои функсия кадом калима истифода мешавад?",["function","style","html"],0]
+ ]
+},
+{
+ id:"ai",name:"Зеҳни сунъӣ",emoji:"🤖",free:true,
+ desc:"Шиносоӣ бо AI ва истифодаи дурусти он.",
+ lessons:[
+ ["AI чист?","Зеҳни сунъӣ технологияест, ки метавонад матнро фаҳмад, маълумотро таҳлил кунад ва ба саволҳо ҷавоб диҳад.","Мисол: ChatGPT метавонад барои омӯзиш ва навиштани код ёрӣ диҳад."],
+ ["Prompt чист?","Prompt супориш ё саволест, ки мо ба зеҳни сунъӣ медиҳем.","Мисол: Ба ман HTML-ро аз сифр омӯзон."],
+ ["Истифодаи AI","AI барои омӯзиш, эҷод, таҳлил ва ёфтани ғояҳо истифода мешавад.","Ҳамеша ҷавобҳои муҳимро санҷед."]
+ ],
+ quiz:[
+ ["AI чӣ маъно дорад?",["Зеҳни сунъӣ","Забони англисӣ","Компютер"],0],
+ ["Prompt чист?",["Супориш ба AI","Расм","Бозӣ"],0],
+ ["Оё ҷавоби AI-ро санҷидан лозим аст?",["Бале","Не","Ҳеҷ гоҳ"],0]
+ ]
+},
+{
+ id:"computer",name:"Компютер",emoji:"💻",free:true,
+ desc:"Асосҳои кор бо компютер.",
+ lessons:[
+ ["Компютер чист?","Компютер дастгоҳест барои коркарди маълумот.","Компютер аз қисмҳои сахтафзор ва нармафзор иборат аст."],
+ ["Қисмҳои компютер","Монитор, клавиатура, муш ва блоки системавӣ қисмҳои асосӣ мебошанд.","Клавиатура барои ворид кардани матн аст."],
+ ["Системаи оператсионӣ","Windows ва Linux системаҳои оператсионӣ мебошанд.","Система кори компютерро идора мекунад."]
+ ],
+ quiz:[
+ ["Клавиатура барои чӣ аст?",["Навиштан","Чопи расм","Гӯш кардан"],0],
+ ["Windows чист?",["Системаи оператсионӣ","Бозӣ","Браузер"],0],
+ ["Муш барои чӣ аст?",["Идоракунии нишоннамо","Навиштани матн","Садо"],0]
+ ]
+},
+{
+ id:"english",name:"English",emoji:"🇬🇧",free:true,
+ desc:"Омӯзиши забони англисӣ аз аввал.",
+ lessons:[
+ ["Салом додан","Hello — Салом. Good morning — Субҳ ба хайр. Goodbye — Хайр.","Hello! My name is Ali."],
+ ["Am, Is, Are","Am бо I, is бо he/she/it ва are бо you/we/they истифода мешавад.","I am a student.\nHe is a boy.\nThey are friends."],
+ ["Калимаҳои оддӣ","Book — китоб, School — мактаб, Friend — дӯст, Teacher — омӯзгор.","I have a book."]
+ ],
+ quiz:[
+ ["Hello чӣ маъно дорад?",["Хайр","Салом","Китоб"],1],
+ ["I ___ a student.",["is","are","am"],2],
+ ["Book чӣ маъно дорад?",["Китоб","Мактаб","Дӯст"],0]
+ ]
+},
+{
+ id:"algorithm",name:"Алгоритмҳо",emoji:"🧩",free:true,
+ desc:"Мантиқ ва ҳалли масъалаҳои барномасозӣ.",
+ lessons:[
+ ["Алгоритм чист?","Алгоритм пайдарпайии қадамҳо барои ҳалли масъала мебошад.","1. Ду ададро гир.\n2. Ҷамъ кун.\n3. Натиҷаро нишон деҳ."],
+ ["Шартҳо","Шарт барои интихоби роҳ истифода мешавад.","Агар адад мусбат бошад, онро нишон деҳ."],
+ ["Даврҳо","Даврҳо амалҳоро якчанд маротиба иҷро мекунанд.","for i in range(1,6):\n print(i)"]
+ ],
+ quiz:[
+ ["Алгоритм чист?",["Қадамҳои ҳалли масъала","Расм","Садо"],0],
+ ["if барои чӣ аст?",["Шарт","Расм","Матн"],0],
+ ["for барои чӣ аст?",["Такрор","Ранг","Садо"],0]
+ ]
+},
+{
+ id:"advanced",name:"Python Advanced",emoji:"🏆",free:false,cost:50,
+ desc:"Курси махсуси Python барои сатҳи пешрафта.",
+ lessons:[
+ ["Рӯйхатҳо","List барои нигоҳ доштани якчанд маълумот истифода мешавад.","numbers = [1,2,3,4]\nprint(numbers[0])"],
+ ["Функсияҳои пешрафта","Функсияҳо метавонанд параметр қабул кунанд ва натиҷа баргардонанд.","def add(a,b):\n return a+b\nprint(add(2,3))"],
+ ["Кор бо файлҳо","Python метавонад маълумотро дар файл нигоҳ дорад.","with open('data.txt','w') as f:\n f.write('Hello')"]
+ ],
+ quiz:[
+ ["List бо кадом аломат сохта мешавад?",["[]","{}","()"],0],
+ ["return барои чӣ аст?",["Баргардонидани натиҷа","Чоп","Хориҷ"],0],
+ ["open() барои чӣ аст?",["Кушодани файл","Ранг","Ҷамъ"],0]
+ ]
+},
+{
+ id:"webpro",name:"Web Developer PRO",emoji:"🚀",free:false,cost:100,
+ desc:"Курси махсуси сохтани вебсайтҳои пешрафта.",
+ lessons:[
+ ["Сохтори вебсайт","Вебсайт аз HTML, CSS ва JavaScript сохта мешавад.","HTML + CSS + JavaScript"],
+ ["Responsive Design","Responsive Design имкон медиҳад, ки сайт дар телефон ва компютер дуруст намоиш дода шавад.","@media(max-width:600px){\n body{font-size:14px;}\n}"],
+ ["Лоиҳаи веб","Ҳамаи донишҳоро якҷоя истифода бар ва вебсайти худро соз.","Аввал HTML, баъд CSS ва JavaScript."]
+ ],
+ quiz:[
+ ["Responsive барои чӣ аст?",["Мутобиқшавӣ ба экран","Садо","Ранг"],0],
+ ["HTML чӣ месозад?",["Сохтори сайт","Танҳо ранг","Танҳо садо"],0],
+ ["JavaScript чӣ медиҳад?",["Интерактивӣ","Танҳо матн","Танҳо расм"],0]
+ ]
+}
+];
+
+let points=Number(localStorage.getItem("tjk_points"))||0;
+let unlocked=JSON.parse(localStorage.getItem("tjk_unlocked")||"[]");
+let completed=JSON.parse(localStorage.getItem("tjk_completed")||"[]");
+let current=null;
+let question=0;
+let earned=0;
+let answered=false;
+
+function save(){
+ localStorage.setItem("tjk_points",points);
+ localStorage.setItem("tjk_unlocked",JSON.stringify(unlocked));
+ localStorage.setItem("tjk_completed",JSON.stringify(completed));
+ document.getElementById("points").textContent=points;
+}
+function isOpen(c){return c.free||unlocked.includes(c.id)}
+
+function render(){
+ save();
+ let search=document.getElementById("search").value.toLowerCase();
+ document.getElementById("courses").innerHTML=courses
+ .filter(c=>(c.name+" "+c.desc).toLowerCase().includes(search))
+ .map(c=>`
+ <div class="card">
+ <div class="emoji">${c.emoji}</div>
+ <h3>${c.name}</h3>
+ <p>${c.desc}</p>
+ ${isOpen(c)?'<div class="free">✅ Дастрас аст</div>':
+ '<div class="lock">🔒 Нархи кушодан: '+c.cost+' ⭐</div>'}
+ <p>${completed.includes(c.id)?'🏅 Курс анҷом ёфт':''}</p>
+ <button style="width:100%" onclick="openCourse('${c.id}')">
+ ${isOpen(c)?'Омӯзиш 📖':'Кушодан 🔓'}
+ </button>
+ </div>`).join("");
+}
+
+function openCourse(id){
+ current=courses.find(c=>c.id===id);
+ if(!isOpen(current)){
+  if(points<current.cost){
+   alert("😔 Холҳоят намерасад! Боз имтиҳон супор.");
+   return;
+  }
+  if(!confirm("Барои кушодани курс "+current.cost+" хол сарф мешавад. Давом медиҳӣ?"))return;
+  points-=current.cost;
+  unlocked.push(id);
+  save();
+ }
+ document.getElementById("catalog").style.display="none";
+ document.getElementById("content").style.display="block";
+ showLessons();
+ window.scrollTo(0,0);
+}
+
+function showLessons(){
+ document.getElementById("courseContent").innerHTML=`
+ <h1>${current.emoji} ${current.name}</h1>
+ <p style="color:#b8c2dd">${current.desc}</p>
+ <h2>📖 Дарсҳои омӯзишӣ</h2>
+ ${current.lessons.map((l,i)=>`
+ <div class="lesson">
+ <h3>Дарси ${i+1}: ${l[0]}</h3>
+ ${l[1]}
+ <pre style="white-space:pre-wrap;background:#0d1428;padding:12px;border-radius:10px;color:#a8e9ce">${l[2]}</pre>
+ </div>`).join("")}
+ <button onclick="startQuiz()">📝 Имтиҳон супоридан</button>
+ `;
+}
+
+function startQuiz(){
+ question=0;earned=0;answered=false;
+ showQuestion();
+}
+function showQuestion(){
+ let q=current.quiz[question];
+ document.getElementById("courseContent").innerHTML=`
+ <h2>📝 Имтиҳони ${current.name}</h2>
+ <p>Саволи ${question+1} аз ${current.quiz.length}</p>
+ <div class="quiz">
+ <h3>${q[0]}</h3>
+ ${q[1].map((a,i)=>`
+ <button class="option" onclick="answer(${i})">${a}</button>
+ `).join("")}
+ <p id="feedback"></p>
+ <p>⭐ Холҳои ин имтиҳон: ${earned}</p>
+ </div>`;
+}
+function answer(choice){
+ if(answered)return;
+ answered=true;
+ let q=current.quiz[question];
+ let correct=choice===q[2];
+ if(correct){
+  points+=5;earned+=5;
+ }else{
+  points=Math.max(0,points-3);
+ }
+ save();
+ document.getElementById("feedback").innerHTML=
+ correct?"✅ Офарин! Ҷавоби дуруст! +5 хол 🎉":
+ "❌ Ҷавоб нодуруст аст! −3 хол. Бори дигар кӯшиш кун!";
+ let buttons=document.querySelectorAll(".option");
+ buttons.forEach(b=>b.disabled=true);
+ let next=document.createElement("button");
+ next.textContent=question===current.quiz.length-1?
+ "Натиҷаро бин 🏆":"Саволи нав ➡️";
+ next.onclick=()=>{
+  question++;
+  if(question<current.quiz.length)showQuestion();
+  else finishQuiz();
+ };
+ document.querySelector(".quiz").appendChild(next);
+}
+function finishQuiz(){
+ if(!completed.includes(current.id))completed.push(current.id);
+ save();
+ document.getElementById("courseContent").innerHTML=`
+ <div class="quiz" style="text-align:center">
+ <div style="font-size:65px">🏆</div>
+ <h1>Офарин! 🎉</h1>
+ <h2>Имтиҳон ба анҷом расид!</h2>
+ <p class="result">⭐ Холҳои гирифташуда: ${earned}</p>
+ <p>Ҳамаи саволҳоро анҷом додӣ!</p>
+ <p>Ҳамагӣ холҳои ту: ${points} ⭐</p>
+ <button onclick="back()">Ба курсҳо баргаштан 📚</button>
+ </div>`;
+}
+function back(){
+ document.getElementById("catalog").style.display="block";
+ document.getElementById("content").style.display="none";
+ render();
+ window.scrollTo(0,0);
+}
+render();
+</script>
+</body>
+</html>
